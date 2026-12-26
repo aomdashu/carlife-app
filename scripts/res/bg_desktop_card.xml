@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 待机页竖卡的底：endfield dark panel #1F2326 + 1px rule #323A3F。
+     不透明：地面是 #171A1C 的等高线纹理，卡面必须比地面亮一档才读得出"这是一块卡"。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF1F2326" />
+    <stroke android:width="1.0dip" android:color="#323A3F" />
+</shape>

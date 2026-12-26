@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/homeSwipeHost" android:visibility="gone" android:clipChildren="false" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="horizontal" android:id="@id/swipeRow" android:clipChildren="false" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/swWifiPage" android:clipChildren="false" android:paddingEnd="382.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <FrameLayout android:id="@id/swWifiIconWrap" android:clipChildren="false" android:layout_width="96.0dip" android:layout_height="96.0dip">
+                <com.mukele.carlife.ui.HomeRippleView android:id="@id/swWifiRipple" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+                <ImageView android:layout_gravity="center" android:id="@id/swWifiIcon" android:layout_width="54.0dip" android:layout_height="54.0dip" android:scaleType="fitCenter" />
+            </FrameLayout>
+            <TextView android:textSize="24.0sp" android:textColor="#ffededed" android:id="@id/swWifiTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:text="热点连接" />
+            <TextView android:textSize="12.0sp" android:textColor="#ffa3a3a3" android:gravity="center" android:id="@id/swWifiHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" android:maxWidth="420.0dip" />
+            <TextView android:textSize="11.0sp" android:textColor="#ffa3a3a3" android:id="@id/swWifiExtra" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="18.0dip" android:paddingStart="24.0dip" android:paddingEnd="24.0dip">
+                <TextView android:textSize="10.0sp" android:textColor="#ffa3a3a3" android:id="@id/swWifiProgLabel" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:maxLines="2" />
+                <TextView android:textSize="10.0sp" android:textColor="#ffa3a3a3" android:id="@id/swWifiProgElapsed" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <FrameLayout android:id="@id/swWifiBarWrap" android:layout_marginStart="24.0dip" android:layout_marginEnd="24.0dip" android:background="#ff323a3f" android:layout_width="fill_parent" android:layout_height="3.0dip" android:layout_marginTop="7.0dip">
+                <View android:id="@id/swWifiBarFill" android:background="#ffb8ff3d" android:layout_width="0.0dip" android:layout_height="fill_parent" />
+            </FrameLayout>
+            <LinearLayout android:orientation="horizontal" android:id="@id/swWifiDots7" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip">
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" />
+            </LinearLayout>
+            <TextView android:textSize="13.0sp" android:textColor="#ffededed" android:id="@id/swWifiCancel" android:background="@drawable/bg_qr_capsule" android:paddingTop="7.0dip" android:paddingBottom="7.0dip" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dip" android:text="取消" android:paddingStart="20.0dip" android:paddingEnd="20.0dip" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/swCablePage" android:clipChildren="false" android:paddingEnd="382.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <FrameLayout android:id="@id/swCableIconWrap" android:clipChildren="false" android:layout_width="96.0dip" android:layout_height="96.0dip">
+                <com.mukele.carlife.ui.HomeRippleView android:id="@id/swCableRipple" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+                <ImageView android:layout_gravity="center" android:id="@id/swCableIcon" android:layout_width="54.0dip" android:layout_height="54.0dip" android:scaleType="fitCenter" />
+            </FrameLayout>
+            <TextView android:textSize="24.0sp" android:textColor="#ffededed" android:id="@id/swCableTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:text="有线连接" />
+            <TextView android:textSize="12.0sp" android:textColor="#ffa3a3a3" android:gravity="center" android:id="@id/swCableHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" android:maxWidth="420.0dip" />
+            <TextView android:textSize="11.0sp" android:textColor="#ffa3a3a3" android:id="@id/swCableExtra" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="18.0dip" android:paddingStart="24.0dip" android:paddingEnd="24.0dip">
+                <TextView android:textSize="10.0sp" android:textColor="#ffa3a3a3" android:id="@id/swCableProgLabel" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:maxLines="2" />
+                <TextView android:textSize="10.0sp" android:textColor="#ffa3a3a3" android:id="@id/swCableProgElapsed" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <FrameLayout android:id="@id/swCableBarWrap" android:layout_marginStart="24.0dip" android:layout_marginEnd="24.0dip" android:background="#ff323a3f" android:layout_width="fill_parent" android:layout_height="3.0dip" android:layout_marginTop="7.0dip">
+                <View android:id="@id/swCableBarFill" android:background="#ffb8ff3d" android:layout_width="0.0dip" android:layout_height="fill_parent" />
+            </FrameLayout>
+            <LinearLayout android:orientation="horizontal" android:id="@id/swCableDots7" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip">
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" />
+            </LinearLayout>
+            <TextView android:textSize="13.0sp" android:textColor="#ffededed" android:id="@id/swCableCancel" android:background="@drawable/bg_qr_capsule" android:paddingTop="7.0dip" android:paddingBottom="7.0dip" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dip" android:text="取消" android:paddingStart="20.0dip" android:paddingEnd="20.0dip" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/swP2pPage" android:clipChildren="false" android:paddingEnd="382.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <FrameLayout android:id="@id/swP2pIconWrap" android:clipChildren="false" android:layout_width="96.0dip" android:layout_height="96.0dip">
+                <com.mukele.carlife.ui.HomeRippleView android:id="@id/swP2pRipple" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+                <ImageView android:layout_gravity="center" android:id="@id/swP2pIcon" android:layout_width="54.0dip" android:layout_height="54.0dip" android:scaleType="fitCenter" />
+            </FrameLayout>
+            <TextView android:textSize="24.0sp" android:textColor="#ffededed" android:id="@id/swP2pTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:text="WLAN 直连" />
+            <TextView android:textSize="12.0sp" android:textColor="#ffa3a3a3" android:gravity="center" android:id="@id/swP2pHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" android:maxWidth="420.0dip" />
+            <TextView android:textSize="11.0sp" android:textColor="#ffa3a3a3" android:id="@id/swP2pExtra" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="18.0dip" android:paddingStart="24.0dip" android:paddingEnd="24.0dip">
+                <TextView android:textSize="10.0sp" android:textColor="#ffa3a3a3" android:id="@id/swP2pProgLabel" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:maxLines="2" />
+                <TextView android:textSize="10.0sp" android:textColor="#ffa3a3a3" android:id="@id/swP2pProgElapsed" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <FrameLayout android:id="@id/swP2pBarWrap" android:layout_marginStart="24.0dip" android:layout_marginEnd="24.0dip" android:background="#ff323a3f" android:layout_width="fill_parent" android:layout_height="3.0dip" android:layout_marginTop="7.0dip">
+                <View android:id="@id/swP2pBarFill" android:background="#ffb8ff3d" android:layout_width="0.0dip" android:layout_height="fill_parent" />
+            </FrameLayout>
+            <LinearLayout android:orientation="horizontal" android:id="@id/swP2pDots7" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip">
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" android:layout_marginEnd="9.0dip" />
+                <View android:background="#ff323a3f" android:layout_width="5.0dip" android:layout_height="5.0dip" />
+            </LinearLayout>
+            <TextView android:textSize="13.0sp" android:textColor="#ffededed" android:id="@id/swP2pCancel" android:background="@drawable/bg_qr_capsule" android:paddingTop="7.0dip" android:paddingBottom="7.0dip" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dip" android:text="取消" android:paddingStart="20.0dip" android:paddingEnd="20.0dip" />
+        </LinearLayout>
+    </LinearLayout>
+    <View android:layout_gravity="start" android:id="@id/swipeFadeL" android:background="@drawable/bg_swipe_fade_left" android:layout_width="70.0dip" android:layout_height="fill_parent" />
+    <View android:layout_gravity="end" android:id="@id/swipeFadeR" android:background="@drawable/bg_swipe_fade_right" android:layout_width="70.0dip" android:layout_height="fill_parent" />
+    <LinearLayout android:gravity="center" android:layout_gravity="bottom" android:orientation="horizontal" android:id="@id/swipeDots" android:layout_width="fill_parent" android:layout_height="48.0dip">
+        <View android:id="@id/swipeDot0" android:visibility="gone" android:background="@drawable/bg_status_dot_off" android:layout_width="6.0dip" android:layout_height="6.0dip" />
+        <View android:id="@id/swipeDot1" android:visibility="gone" android:background="@drawable/bg_status_dot_off" android:layout_width="6.0dip" android:layout_height="6.0dip" />
+        <View android:id="@id/swipeDot2" android:visibility="gone" android:background="@drawable/bg_status_dot_off" android:layout_width="6.0dip" android:layout_height="6.0dip" />
+        <TextView android:textSize="13.0sp" android:textColor="#ffa3a3a3" android:gravity="center" android:id="@+id/swipeModeAuto" android:paddingTop="10.0dip" android:paddingBottom="10.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="自动" android:paddingStart="18.0dip" android:paddingEnd="18.0dip" />
+        <TextView android:textSize="13.0sp" android:textColor="#ffa3a3a3" android:gravity="center" android:id="@+id/swipeModeWireless" android:paddingTop="10.0dip" android:paddingBottom="10.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="无线" android:paddingStart="18.0dip" android:paddingEnd="18.0dip" />
+        <TextView android:textSize="13.0sp" android:textColor="#ffa3a3a3" android:gravity="center" android:id="@+id/swipeModeCable" android:paddingTop="10.0dip" android:paddingBottom="10.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="有线" android:paddingStart="18.0dip" android:paddingEnd="18.0dip" />
+        <TextView android:textSize="13.0sp" android:textColor="#ffa3a3a3" android:gravity="center" android:id="@+id/swipeModeP2p" android:paddingTop="10.0dip" android:paddingBottom="10.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="直连" android:paddingStart="18.0dip" android:paddingEnd="18.0dip" />
+    </LinearLayout>
+
+    <!-- 盒子卡片（与「简约」同一份数据，由 BoxDesktop 渲染到本布局自己的宿主） -->
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@+id/desktopAppColSwipe" android:layout_gravity="end|center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="78.0dip">
+        <LinearLayout android:gravity="center_vertical" android:orientation="vertical" android:id="@+id/desktopAppGridSwipe" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <LinearLayout android:gravity="center" android:id="@+id/desktopAppPagerSwipe" android:orientation="horizontal" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8.0dip">
+            <TextView android:textSize="15.0sp" android:textColor="#ffa3a3a3" android:gravity="center" android:id="@+id/desktopAppPrevSwipe" android:paddingTop="2.0dip" android:paddingBottom="2.0dip" android:layout_width="30.0dip" android:layout_height="wrap_content" android:text="\u2039" />
+            <TextView android:textSize="10.0sp" android:textColor="#ffa3a3a3" android:fontFamily="monospace" android:gravity="center" android:id="@+id/desktopAppPageSwipe" android:layout_width="46.0dip" android:layout_height="wrap_content" android:text="1 / 1" />
+            <TextView android:textSize="15.0sp" android:textColor="#ffa3a3a3" android:gravity="center" android:id="@+id/desktopAppNextSwipe" android:paddingTop="2.0dip" android:paddingBottom="2.0dip" android:layout_width="30.0dip" android:layout_height="wrap_content" android:text="\u203a" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,26 @@
+# Build intermediates (regenerated from base/ by build.sh)
+/proj/
+/probe_out/
+/java/classes/
+/java/dex/
+/build/
+/signed.apk
+/unsigned.apk
+/aligned.apk
+/probe.apk
+
+# Signing keystores (NEVER commit private keys)
+/keystore/
+
+# Large / local artifacts (APKs published via GitHub Releases)
+/base/
+/archive/
+/dist/
+/shots/
+
+# Misc
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db

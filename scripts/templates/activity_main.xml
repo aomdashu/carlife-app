@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/bg_indigo" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- GLSurfaceView 全程 visible，Surface 不随连接状态反复 GONE/VISIBLE 重建。
+         未连接时由下面的 statusPanel 全屏覆盖，用户看不到空画面。 -->
+    <com.mukele.carlife.ui.VideoGlSurfaceView android:layout_gravity="center" android:id="@id/surfaceVideo" android:visibility="visible" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+    <com.mukele.carlife.ui.VideoSurfaceView android:layout_gravity="center" android:id="@id/videoSurface" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+    <com.mukele.carlife.ui.VideoTextureView android:layout_gravity="center" android:id="@id/videoTexture" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+    <android.view.TextureView android:id="@id/wallVideo" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+    <FrameLayout android:id="@id/statusPanel" android:background="@drawable/bg_indigo" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <include android:layout_width="fill_parent" android:layout_height="fill_parent" layout="@layout/home_layout_simple" />
+        <include android:layout_width="fill_parent" android:layout_height="fill_parent" layout="@layout/home_layout_swipe" />
+        <include android:layout_width="fill_parent" android:layout_height="fill_parent" layout="@layout/home_layout_side" />
+        <LinearLayout android:id="@+id/boxClockWrap" android:orientation="vertical" android:gravity="center_horizontal" android:layout_gravity="center_horizontal|top" android:layout_marginTop="12.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <TextView android:id="@+id/boxClock" android:gravity="center" android:textSize="32.0sp" android:textColor="#FFEDEDED" android:fontFamily="monospace" android:includeFontPadding="false" android:letterSpacing="0.04" android:fontFeatureSettings="tnum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="00:00" />
+            <TextView android:id="@+id/boxDate" android:gravity="center" android:layout_marginTop="3.0dip" android:textSize="12.0sp" android:textColor="#FFA3A3A3" android:includeFontPadding="false" android:letterSpacing="0.06" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1月1日 · 周一" />
+        </LinearLayout>
+    </FrameLayout>
+    <LinearLayout android:gravity="center_vertical" android:layout_gravity="end|center|top" android:orientation="horizontal" android:id="@id/headerBar" android:background="@drawable/bg_glass_pill" android:paddingTop="7.0dip" android:paddingBottom="7.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dip" android:paddingStart="14.0dip" android:paddingEnd="14.0dip" android:layout_marginEnd="14.0dip">
+        <View android:id="@id/headerDot" android:background="@drawable/bg_status_dot_off" android:layout_width="8.0dip" android:layout_height="8.0dip" />
+        <TextView android:textSize="12.0sp" android:textColor="#fff2f5fa" android:id="@id/tvHeaderStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/hu_status_searching" />
+        <TextView android:textSize="12.0sp" android:textColor="#fff2f5fa" android:id="@id/tvProtocol" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/hu_protocol_placeholder" android:layout_marginStart="10.0dip" />
+        <TextView android:textSize="12.0sp" android:textColor="#ff34d15c" android:id="@id/tvFps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/hu_fps_placeholder" android:layout_marginStart="10.0dip" />
+    </LinearLayout>
+    <!-- 右上三键合成一个竖胶囊（原来横排在左上，和"顶栏票签 + 右侧留白"抢位置）。
+     直角 + 1px 细边：endfield 的规则是圆角一律 0，整体块靠底色与边线区分，不靠圆角。
+     三格 48dp、格间 1dp rule，总高 152dp，在 1280x720 上垂直居中（y 约 244~475px），不碰右上票签。 -->
+    <LinearLayout android:gravity="center_horizontal" android:layout_gravity="end|center_vertical" android:orientation="vertical" android:id="@id/actionDock" android:background="@drawable/bg_dock_panel" android:paddingTop="4.0dip" android:paddingBottom="4.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="14.0dip">
+        <FrameLayout android:id="@id/btnExitApp" android:focusable="true" android:clickable="true" android:layout_width="48.0dip" android:layout_height="48.0dip">
+            <ImageView android:layout_gravity="center" android:id="@id/ivExitApp" android:layout_width="22.0dip" android:layout_height="22.0dip" android:scaleType="fitCenter" android:contentDescription="退出应用" />
+        </FrameLayout>
+        <View android:background="#ff323a3f" android:layout_width="30.0dip" android:layout_height="1.0dip" />
+        <FrameLayout android:id="@id/btnHome" android:focusable="true" android:clickable="true" android:layout_width="48.0dip" android:layout_height="48.0dip">
+            <ImageView android:layout_gravity="center" android:id="@id/ivHome" android:layout_width="22.0dip" android:layout_height="22.0dip" android:scaleType="fitCenter" android:contentDescription="返回桌面" />
+        </FrameLayout>
+        <View android:background="#ff323a3f" android:layout_width="30.0dip" android:layout_height="1.0dip" />
+        <FrameLayout android:id="@id/btnOpenSettings" android:focusable="true" android:clickable="true" android:layout_width="48.0dip" android:layout_height="48.0dip">
+            <ImageView android:layout_gravity="center" android:id="@id/ivOpenSettings" android:layout_width="22.0dip" android:layout_height="22.0dip" android:scaleType="fitCenter" android:contentDescription="打开设置" />
+        </FrameLayout>
+    </LinearLayout>
+    <FrameLayout android:id="@id/settingsHost" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+</FrameLayout>
