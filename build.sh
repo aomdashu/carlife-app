@@ -297,14 +297,14 @@ verify() {
   echo "  cert OK ($cert)"
 
   "$PY" scripts/verify.py signed.apk
-  cp signed.apk "dist/CarLife-3.3-$SUFFIX.apk"
+  cp signed.apk "dist/carlife-desktop-3.3-$SUFFIX.apk"
 
   # 版本号推进留给下一次构建：这一版失败了不占用号段
   echo $((VCODE + 1)) > "$VERSION_FILE"
 
   sha=$(sha256sum signed.apk | cut -d' ' -f1)
   size=$(stat -c%s signed.apk)
-  echo "  产物 dist/CarLife-3.3-$SUFFIX.apk  $size B  ver=$VCODE  sha256 $sha"
+  echo "  产物 dist/carlife-desktop-3.3-$SUFFIX.apk  $size B  ver=$VCODE  sha256 $sha"
   echo "  下一版 versionCode: $(cat "$VERSION_FILE")"
 }
 
