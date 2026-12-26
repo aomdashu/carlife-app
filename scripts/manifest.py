@@ -102,6 +102,32 @@ def patch_app_name():
     print('  strings.xml app_name -> carlife-desktop')
 
 
+def patch_device_filter():
+    """补齐 AOA accessory 声明与 2d00..2d05 显式 PID，方便车机记住「默认用于此 USB 设备」不再反复弹窗。"""
+    p = os.path.join(PROJ, 'res', 'xml', 'device_filter.xml')
+    if not os.path.exists(p):
+        print('  !! device_filter.xml missing')
+        return
+    t = io.open(p, encoding='utf-8').read()
+    if 'usb-accessory' in t:
+        return
+    extra = (
+        '    <usb-accessory manufacturer="Baidu" model="CarLife" version="1.0.0" />\n'
+        '    <usb-accessory manufacturer="Baidu" model="CarLife" />\n'
+        '    <usb-device vendor-id="6353" product-id="11520" />\n'
+        '    <usb-device vendor-id="6353" product-id="11521" />\n'
+        '    <usb-device vendor-id="6353" product-id="11522" />\n'
+        '    <usb-device vendor-id="6353" product-id="11523" />\n'
+        '    <usb-device vendor-id="6353" product-id="11524" />\n'
+        '    <usb-device vendor-id="6353" product-id="11525" />\n'
+    )
+    t2 = t.replace('</resources>', extra + '</resources>', 1)
+    if t2 != t:
+        io.open(p, 'w', encoding='utf-8', newline='\n').write(t2)
+        print('  device_filter.xml: added AOA usb-accessory & explicit PIDs')
+
+
 patch_manifest()
 patch_apktool_yml()
 patch_app_name()
+patch_device_filter()

@@ -339,8 +339,14 @@ def patch_c0():
         raise SystemExit('!! c0.smali 0x33 timeout anchor not found')
     t = t.replace(t6, t6.replace('const/4 v11, 0x0', 'const/16 v11, 0x3e8'), 1)
 
+    # 5) c0.j(): requestPermission cooldown 8s (0x1f40) -> 25s (0x61a8)，避免重枚举或等待授权期间反复弹窗
+    t7 = '    const-wide/16 v4, 0x1f40'
+    if t.count(t7) != 1:
+        raise SystemExit('!! c0.smali requestPermission cooldown anchor not found')
+    t = t.replace(t7, '    const-wide/16 v4, 0x61a8', 1)
+
     write(p, t)
-    print('  c0.smali: backoff cap 2s, wait 200ms, poll 50ms, AOA permission check, 0x33 timeout 1s')
+    print('  c0.smali: backoff cap 2s, wait 200ms, poll 50ms, AOA permission check, 0x33 timeout 1s, perm cooldown 25s')
 
 
 def main():

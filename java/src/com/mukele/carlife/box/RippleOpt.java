@@ -2,7 +2,6 @@ package com.mukele.carlife.box;
 
 import android.os.SystemClock;
 import android.view.View;
-import android.view.ViewParent;
 
 import java.util.WeakHashMap;
 

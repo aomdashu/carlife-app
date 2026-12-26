@@ -35,9 +35,9 @@ import java.util.List;
  */
 public final class BoxDesktop {
 
-    /** 卡片最小宽（dp）：再窄名称就只剩两个字 + 省略号。 */
-    private static final int MIN_CARD_DP = 140;
-    private static final int MAX_CARD_DP = 240;
+    /** 卡片最小宽（dp）：适当收紧让宽屏/长屏能放下更多卡片，再窄名称就只剩两个字 + 省略号。 */
+    private static final int MIN_CARD_DP = 112;
+    private static final int MAX_CARD_DP = 220;
     private static final int CARD_H_DP = 248;
     /** 紧凑卡（滑动 / 左侧布局用）：一列竖排，只放得下"图标 + 名称 + 状态"。 */
     private static final int SQUARE_W_DP = 156;    // 滑动模式方卡：好点又不太吃内容区
@@ -48,7 +48,7 @@ public final class BoxDesktop {
     private static final int GAP_DP = 10;
     /** 屏左右留白（dp），和 CarLife 顶栏的边距同一量级。 */
     private static final int SIDE_DP = 12;
-    private static final int CAPSULE_DP = 140;  // 右侧三键胶囊 + 居中余量：扣 78 仍会被居中推过去
+    private static final int CAPSULE_DP = 72;   // 右侧竖胶囊 48dp + 14dp 边距 + 余量
 
     /** 三套布局的宿主 id 后缀：简约 = 空、滑动 = Swipe、左侧 = Side。 */
     private static final String[] HOST_SUFFIX = {"", "Swipe", "Side"};
@@ -163,14 +163,15 @@ public final class BoxDesktop {
         return Math.round(BoxUi.screenHeightPx(a) / BoxUi.scaledDensity(a));
     }
 
-    /** 一行放几张：上限 4 —— 卡片要大到"好点"，200dp 是这条线；再切碎就退化成图标墙。 */
+    /** 一行放几张：按真实可用宽（扣除左右边距与右侧胶囊）动态计算，上限放宽至 8。 */
     private static int slots(Activity a) {
-        int n = (widthDp(a) - SIDE_DP * 2 + GAP_DP) / (MIN_CARD_DP + GAP_DP);
+        int usable = widthDp(a) - SIDE_DP * 2 - CAPSULE_DP + GAP_DP;
+        int n = usable / (MIN_CARD_DP + GAP_DP);
         if (n < 3) {
             n = 3;
         }
-        if (n > 4) {
-            n = 4;
+        if (n > 8) {
+            n = 8;
         }
         return n;
     }
@@ -189,11 +190,11 @@ public final class BoxDesktop {
         return BoxUi.dp(ui, w);
     }
 
-    /** 卡片高度：不能超过屏幕可用高，否则卡片底部会被顶出可视区（宁可矮一点也不能被裁）。 */
+    /** 卡片高度：不能超过屏幕可用高，否则长屏/宽屏下卡片会顶到顶部时钟或底部模式栏。 */
     private static int cardHeight(Activity a) {
         Context ui = BoxUi.scaled(a);
-        int avail = heightDp(a) - 100; // 顶栏三键 + 翻页行
-        int h = Math.min(CARD_H_DP, Math.max(180, avail));
+        int avail = heightDp(a) - 138; // 顶部时钟+日期 + 底部模式切换栏 + 上下留白
+        int h = Math.min(CARD_H_DP, Math.max(164, avail));
         return BoxUi.dp(ui, h);
     }
 
@@ -345,11 +346,58 @@ public final class BoxDesktop {
                                       List<BoxCard> cards) {
         final Context ui = BoxUi.scaled(a);
         final boolean side = "Side".equals(key);
-        final int baseW = side ? SQUARE_SIDE_W_DP : SQUARE_W_DP;
-        final int baseH = side ? SQUARE_SIDE_H_DP : SQUARE_H_DP;
+        if (!side) {
+            // 滑动模式：3×3 九宫格应用列表（每页 9 张，适配车机右侧区域）
+            final int cols = 3;
+            final int rows = 3;
+            final int perPage = cols * rows;
+            final int gapDp = 8;
+            final int gap = BoxUi.dp(ui, gapDp);
+            int availH = heightDp(a) - 136;
+            int cellHDp = Math.min(92, Math.max(70, (availH - gapDp * 2) / rows));
+            int cellWDp = Math.min(112, Math.max(82, cellHDp + 14));
+            final int cw = BoxUi.dp(ui, cellWDp);
+            final int ch = BoxUi.dp(ui, cellHDp);
+
+            int pages = Math.max(1, (cards.size() + perPage - 1) / perPage);
+            if (page >= pages) page = pages - 1;
+            if (page < 0) page = 0;
+
+            bindAddOnLongPress(a, grid, grid, findByName(a, "desktopAppCol" + key));
+
+            if (cards.isEmpty()) {
+                View hit = new View(ui);
+                bindAddOnLongPress(a, grid, hit);
+                grid.addView(hit, new LinearLayout.LayoutParams(cw * cols + gap * 2, ch * 2 + gap));
+            } else {
+                int start = page * perPage;
+                int end = Math.min(cards.size(), start + perPage);
+                int count = end - start;
+                int usedRows = (count + cols - 1) / cols;
+                for (int r = 0; r < usedRows; r++) {
+                    LinearLayout row = BoxUi.row(ui);
+                    row.setGravity(Gravity.CENTER_VERTICAL);
+                    LinearLayout.LayoutParams rlp = BoxUi.lp(-2, -2);
+                    if (r > 0) rlp.topMargin = gap;
+                    grid.addView(row, rlp);
+                    for (int c = 0; c < cols; c++) {
+                        int idx = start + r * cols + c;
+                        if (idx >= end) break;
+                        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cw, ch);
+                        if (c > 0) lp.leftMargin = gap;
+                        row.addView(buildGridTile(a, grid, cards.get(idx)), lp);
+                    }
+                }
+            }
+            bindPager(a, grid, key, pages);
+            return;
+        }
+
+        final int baseW = SQUARE_SIDE_W_DP;
+        final int baseH = SQUARE_SIDE_H_DP;
         final int gap = BoxUi.dp(ui, 8);
 
-        int perPage = 2;                                   // 一排 2 张，翻页看后面的（不再留「+」格）
+        int perPage = 2;
         int pages = Math.max(1, (cards.size() + perPage - 1) / perPage);
         if (page >= pages) {
             page = pages - 1;
@@ -360,10 +408,9 @@ public final class BoxDesktop {
 
         bindAddOnLongPress(a, grid, grid, findByName(a, "desktopAppCol" + key));
 
-        // 本页实际几张就均分这条带子：只剩 1 张时它自己变宽变高，而不是缩在左边留一片空
         int startRow = page * perPage;
         int n = Math.max(1, Math.min(perPage, cards.size() - startRow));
-        int cwDp = n >= 2 ? baseW : Math.min(baseW + 52, side ? 184 : 208);
+        int cwDp = n >= 2 ? baseW : Math.min(baseW + 52, 184);
         int chDp = n >= 2 ? baseH : Math.min(baseH + 18, 156);
         final int cw = BoxUi.dp(ui, cwDp);
         final int ch = BoxUi.dp(ui, chDp);
@@ -373,7 +420,6 @@ public final class BoxDesktop {
         grid.addView(row);
 
         if (cards.isEmpty()) {
-            // 方案 2B：0 张卡时不显示任何占位框，但保留透明触摸热区防止 wrap_content 坍缩为 0×0 无法长按
             View hit = new View(ui);
             bindAddOnLongPress(a, grid, hit);
             row.addView(hit, new LinearLayout.LayoutParams(cw, ch));
@@ -387,6 +433,64 @@ public final class BoxDesktop {
             }
         }
         bindPager(a, grid, key, pages);
+    }
+
+    /** 九宫格小卡：图标 + 单行名称，紧凑清晰，运行中给 lime 边，未安装给 danger 边。 */
+    private static View buildGridTile(final Activity a, final LinearLayout grid, final BoxCard card) {
+        Context ui = BoxUi.scaled(a);
+        Bitmap bmp = BoxIcons.icon(ui, a.getPackageManager(), card.pkg);
+        String label = card.displayName(a, a.getPackageManager());
+        boolean installed = BoxIcons.installed(a, card.pkg);
+        boolean running = installed && BoxLaunch.isRunningCached(card.pkg);
+
+        LinearLayout box = BoxUi.col(ui);
+        box.setTag(TAG_NO_TINT);
+        box.setGravity(Gravity.CENTER);
+        box.setBackgroundDrawable(BoxUi.panel(BoxUi.PANEL,
+                running ? BoxUi.SIGNAL : (installed ? BoxUi.RULE : BoxUi.DANGER)));
+        box.setPadding(BoxUi.dp(ui, 6), BoxUi.dp(ui, 8), BoxUi.dp(ui, 6), BoxUi.dp(ui, 6));
+
+        int icon = BoxUi.dp(ui, 34);
+        if (bmp != null) {
+            ImageView iv = new ImageView(ui);
+            iv.setImageBitmap(bmp);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            if (!installed) iv.setAlpha(0.45f);
+            box.addView(iv, BoxUi.lp(icon, icon));
+        } else {
+            TextView ghost = BoxUi.text(ui, label.length() > 0 ? label.substring(0, 1) : "?",
+                    14f, BoxUi.MUTED, true);
+            ghost.setGravity(Gravity.CENTER);
+            ghost.setBackgroundDrawable(BoxUi.panel(BoxUi.CHIP, BoxUi.RULE));
+            box.addView(ghost, BoxUi.lp(icon, icon));
+        }
+
+        TextView name = BoxUi.text(ui, label, 11f,
+                installed ? BoxUi.INK : BoxUi.MUTED, false);
+        name.setSingleLine(true);
+        name.setGravity(Gravity.CENTER);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams nlp = BoxUi.lp(-1, -2);
+        nlp.topMargin = BoxUi.dp(ui, 5);
+        box.addView(name, nlp);
+
+        box.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (!BoxIcons.installed(a, card.pkg)) {
+                    BoxToast.show(a, "未安装 · 长按可移除卡片");
+                    return;
+                }
+                BoxLaunch.Result r = BoxLaunch.launch(a, card);
+                BoxToast.show(a, r.message);
+            }
+        });
+        box.setOnLongClickListener(new View.OnLongClickListener() {
+            public boolean onLongClick(View v) {
+                showCardMenu(a, grid, card);
+                return true;
+            }
+        });
+        return box;
     }
 
     /** 方形卡：图标居中、名称一行；运行中给 lime 边，未安装给 danger 边。 */

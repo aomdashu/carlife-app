@@ -286,13 +286,16 @@ public final class Extras {
             View status = findById(a, "tvHeaderStatus");
             String s = (status instanceof TextView)
                     ? ((TextView) status).getText().toString() : "";
+            if (status instanceof TextView && s.trim().isEmpty()) {
+                ((TextView) status).setText("等待连接");
+                s = "等待连接";
+            }
             boolean idle = s.contains("搜索") || s.contains("等待") || s.isEmpty();
             int vis = idle ? View.GONE : View.VISIBLE;
             View p = findById(a, "tvProtocol");
             View f = findById(a, "tvFps");
             String pt = (p instanceof TextView)
                     ? ((TextView) p).getText().toString() : "";
-            boolean noValue = pt.trim().isEmpty() || pt.contains("--") || pt.contains("\u2013");
             if (p != null) {
                 p.setVisibility(vis);
             }
@@ -426,15 +429,29 @@ public final class Extras {
 
     private static void bindWallpaperRow(final Activity a) {
         final View row = findById(a, "rowWallpaperLocal");
-        if (row == null || row.getTag() != null) {
-            return;
+        if (row != null && row.getTag() == null) {
+            row.setTag("box-bound");
+            row.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    BoxWallpaperPicker.show(a);
+                }
+            });
         }
-        row.setTag("box-bound");
-        row.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                BoxWallpaperPicker.show(a);
-            }
-        });
+        final View reset = findById(a, "rowWallpaperReset");
+        if (reset != null && reset.getTag() == null) {
+            reset.setTag("box-reset-bound");
+            reset.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    a.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                            .edit()
+                            .remove("box_wallpaper")
+                            .remove("wallpaper_path")
+                            .apply();
+                    refreshBackdrop(a);
+                    com.mukele.carlife.box.BoxToast.show(a, "已恢复默认壁纸");
+                }
+            });
+        }
     }
 
     private static int modeIndex(Activity a) {

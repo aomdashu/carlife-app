@@ -83,7 +83,7 @@
     </LinearLayout>
     <View android:layout_gravity="start" android:id="@id/swipeFadeL" android:background="@drawable/bg_swipe_fade_left" android:layout_width="70.0dip" android:layout_height="fill_parent" />
     <View android:layout_gravity="end" android:id="@id/swipeFadeR" android:background="@drawable/bg_swipe_fade_right" android:layout_width="70.0dip" android:layout_height="fill_parent" />
-    <LinearLayout android:gravity="center" android:layout_gravity="bottom" android:orientation="horizontal" android:id="@id/swipeDots" android:layout_width="fill_parent" android:layout_height="48.0dip">
+    <LinearLayout android:gravity="center" android:layout_gravity="bottom" android:orientation="horizontal" android:id="@id/swipeDots" android:background="#800D1114" android:layout_width="fill_parent" android:layout_height="48.0dip">
         <View android:id="@id/swipeDot0" android:visibility="gone" android:background="@drawable/bg_status_dot_off" android:layout_width="6.0dip" android:layout_height="6.0dip" />
         <View android:id="@id/swipeDot1" android:visibility="gone" android:background="@drawable/bg_status_dot_off" android:layout_width="6.0dip" android:layout_height="6.0dip" />
         <View android:id="@id/swipeDot2" android:visibility="gone" android:background="@drawable/bg_status_dot_off" android:layout_width="6.0dip" android:layout_height="6.0dip" />

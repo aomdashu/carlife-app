@@ -10,7 +10,7 @@
     盒子合并新增的 id（都由 BoxDesktop 填）：
        desktopAppCol / desktopAppGrid / desktopAppPager / desktopAppPrev / desktopAppPage / desktopAppNext
 -->
-<LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/homeSimpleHost" android:clipChildren="false" android:layout_width="fill_parent" android:layout_height="fill_parent"
+<LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/homeSimpleHost" android:clipChildren="false" android:paddingTop="62.0dip" android:paddingBottom="10.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent"
   xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- 上面一行：连接卡 + 卡片列（与原结构一致，只是多包一层横排） -->
@@ -77,7 +77,7 @@
 
     <!-- 连接方式切换：动作派发给 CarLife 自己的 sideNav*（三套布局同在一棵树里，点击等价于左侧布局点导航），
          这里只负责"看得见、点得到"，切换与状态机全在 app 内部。 -->
-    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@+id/homeModeRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14.0dip" android:padding="2.0dip">
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@+id/homeModeRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:padding="2.0dip">
         <TextView android:textSize="12.0sp" android:gravity="center" android:id="@+id/homeModeAuto" android:clickable="true" android:focusable="true" android:paddingTop="7.0dip" android:paddingBottom="7.0dip" android:layout_width="68.0dip" android:layout_height="wrap_content" android:text="自动" android:paddingStart="6.0dip" android:paddingEnd="6.0dip" />
         <TextView android:textSize="12.0sp" android:gravity="center" android:id="@+id/homeModeWireless" android:clickable="true" android:focusable="true" android:paddingTop="7.0dip" android:paddingBottom="7.0dip" android:layout_width="68.0dip" android:layout_height="wrap_content" android:layout_marginStart="2.0dip" android:text="无线" android:paddingStart="6.0dip" android:paddingEnd="6.0dip" />
         <TextView android:textSize="12.0sp" android:gravity="center" android:id="@+id/homeModeCable" android:clickable="true" android:focusable="true" android:paddingTop="7.0dip" android:paddingBottom="7.0dip" android:layout_width="68.0dip" android:layout_height="wrap_content" android:layout_marginStart="2.0dip" android:text="有线" android:paddingStart="6.0dip" android:paddingEnd="6.0dip" />

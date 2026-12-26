@@ -35,12 +35,12 @@ public class BoardBackdrop extends Drawable {
     /** true = 用户自己选的本地壁纸（不做模式位移，也不再随连接方式平移） */
     private boolean custom;
 
-    private int w, h, mapW, mapH;
-    private int shift;
-    private View host;
+    private int w, h;
+    private int shift = Integer.MIN_VALUE;
+    private java.lang.ref.WeakReference<View> hostRef;
 
     public BoardBackdrop(Context context) {
-        this.ctx = context;
+        this.ctx = context.getApplicationContext();
         loadBitmap();
         // 深色底上，刻度与眉标必须用浅色，否则整条信息读不出来
         rule.setColor(0x59E8EEF4);
@@ -50,7 +50,11 @@ public class BoardBackdrop extends Drawable {
     }
 
     public void setHost(View v) {
-        host = v;
+        hostRef = v == null ? null : new java.lang.ref.WeakReference<View>(v);
+    }
+
+    private View getHost() {
+        return hostRef == null ? null : hostRef.get();
     }
 
     /**
@@ -59,10 +63,10 @@ public class BoardBackdrop extends Drawable {
      */
     public void reload() {
         loadBitmap();
-        w = 0;
-        h = 0;
-        if (host != null) {
-            onBoundsChange(new Rect(0, 0, host.getWidth(), host.getHeight()));
+        shift = Integer.MIN_VALUE;
+        View hView = getHost();
+        if (hView != null) {
+            onBoundsChange(new Rect(0, 0, hView.getWidth(), hView.getHeight()));
         }
         applyModeFromPrefs();
         invalidateSelf();
@@ -71,8 +75,12 @@ public class BoardBackdrop extends Drawable {
     private void loadBitmap() {
         String path = "";
         try {
-            path = ctx.getSharedPreferences("carlife_settings", Context.MODE_PRIVATE)
-                    .getString("box_wallpaper", "");
+            android.content.SharedPreferences sp =
+                    ctx.getSharedPreferences("carlife_settings", Context.MODE_PRIVATE);
+            path = sp.getString("box_wallpaper", "");
+            if (path == null || path.length() == 0) {
+                path = sp.getString("wallpaper_path", "");
+            }
         } catch (Throwable ignored) {
         }
         Bitmap bm = null;
@@ -88,8 +96,6 @@ public class BoardBackdrop extends Drawable {
         src.set(0, 0, 0, 0);
         if (map != null) {
             src.set(0, 0, map.getWidth(), map.getHeight());
-            mapW = map.getWidth();
-            mapH = map.getHeight();
         }
     }
 
@@ -123,11 +129,17 @@ public class BoardBackdrop extends Drawable {
         } catch (Throwable t) {
             mode = "wifi";
         }
+        View host = getHost();
         if (custom) {
             // 用户自己的照片：不挪（挪了会切掉构图），也不重设背景
-            shift = 0;
-            if (host != null) {
-                Extras.tintIcons(host, 0xFFE8EEF4);
+            if (shift != 0) {
+                shift = 0;
+                if (host != null) {
+                    Extras.tintIcons(host, 0xFFE8EEF4);
+                }
+            }
+            if (host != null && host.getBackground() != this) {
+                host.setBackgroundDrawable(this);
             }
             invalidateSelf();
             return;
@@ -141,12 +153,16 @@ public class BoardBackdrop extends Drawable {
         } else {
             target = 0;
         }
+        boolean bgReplaced = (host != null && host.getBackground() != this);
+        if (target == shift && !bgReplaced) {
+            return;
+        }
         Log.i("CarLifeExtras", "backdrop mode=" + mode + " shift=" + target);
         shift = target;
         if (host != null) {
             Extras.tintIcons(host, 0xFFE8EEF4);
         }
-        if (host != null && host.getBackground() != this) {
+        if (bgReplaced) {
             // 切换连接模式时代码会重设 statusPanel 背景，我们这层会被顶掉，这里挂回来
             Log.i("CarLifeExtras", "backdrop reattached");
             host.setBackgroundDrawable(this);
@@ -158,12 +174,6 @@ public class BoardBackdrop extends Drawable {
     protected void onBoundsChange(Rect r) {
         w = r.width();
         h = r.height();
-        if (w <= 0 || h <= 0) return;
-        if (mapH > 0) {
-            // 高度铺满，宽度按比例（图本身 16:9，正常情况就是 1:1）
-            mapW = Math.round(mapW * (h / (float) mapH));
-            mapH = h;
-        }
     }
 
     @Override
@@ -171,10 +181,19 @@ public class BoardBackdrop extends Drawable {
         if (w <= 0 || h <= 0) return;
 
         if (map != null) {
-            float scale = h / (float) map.getHeight();
+            float scale = Math.max(w / (float) map.getWidth(), h / (float) map.getHeight());
             int dw = Math.round(map.getWidth() * scale);
-            dst.set(shift, 0, shift + dw, h);
+            int dh = Math.round(map.getHeight() * scale);
+            int maxLeft = 0;
+            int minLeft = w - dw;
+            int x = shift;
+            if (x > maxLeft) x = maxLeft;
+            if (x < minLeft) x = minLeft;
+            int y = (h - dh) / 2;
+            dst.set(x, y, x + dw, y + dh);
             canvas.drawBitmap(map, src, dst, paint);
+            // 暗色遮罩保证前景文字在任意壁纸下清晰可读
+            canvas.drawColor(custom ? 0x6E0B0E11 : 0x22000000);
         } else {
             canvas.drawColor(0xFF07090B);
         }

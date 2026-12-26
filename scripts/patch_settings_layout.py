@@ -151,6 +151,9 @@ def patch_one(rel):
     )
     t = t[:ma.start()] + new_about + t[ma.end():]
 
+    # 4) 首页布局文案去掉「左侧列表」
+    t = t.replace('滑动 / 左侧列表 / 简约（默认）', '滑动 / 简约（默认）')
+
     io.open(p, 'w', encoding='utf-8', newline='\n').write(t)
     print('  %s: moved rowBootStart, converted pageBoot cards -> list rows, simplified pageAbout' % rel)
 

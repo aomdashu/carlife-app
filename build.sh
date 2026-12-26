@@ -58,8 +58,8 @@ mk_proj() {
 
 patch_res() {
   echo "== 2/6 清单与布局"
-  "$PY" scripts/manifest.py proj "$SUFFIX" "$VCODE"
-  "$PY" scripts/patch_settings_layout.py proj
+  "$PY" scripts/manifest.py proj "$SUFFIX" "$VCODE" || exit 1
+  "$PY" scripts/patch_settings_layout.py proj || exit 1
   # 首页三种模式各一份布局，三份都要换：只换 simple 会让"滑动/左侧"变成没有卡片区的旧页
   cp scripts/templates/home_layout_simple.xml proj/res/layout/home_layout_simple.xml
   cp scripts/templates/home_layout_swipe.xml proj/res/layout/home_layout_swipe.xml
@@ -77,7 +77,7 @@ patch_res() {
     mkdir -p "proj/res/$d"
     cp "scripts/res/icon/$d/ic_launcher.png" "proj/res/$d/ic_launcher.png"
   done
-  "$PY" scripts/slim_apk.py proj
+  "$PY" scripts/slim_apk.py proj || exit 1
 }
 
 build_java() {
@@ -118,20 +118,24 @@ PY
 
 inject_hook() {
   echo "== 4/6 onCreate 注入"
-  "$PY" - "$VCODE" <<'PY'
+  "$PY" - "$VCODE" <<'PY' || exit 1
 import io, re, sys
 vcode = sys.argv[1]
-# 设置页底部那行版本号是写死在 w5 里的字符串，不同步就会出现"首页 683、设置页 657"的错位
+# 从 CarlifeApp.smali 自动提取 CarLife 内核版本号（当前 3.2.343）
+_ca_txt = io.open('proj/smali/com/mukele/carlife/CarlifeApp.smali', encoding='utf-8').read()
+_mk = re.search(r'versionName=(3\.2\.\d+)', _ca_txt)
+kernel_ver = _mk.group(1) if _mk else '3.2.343'
+# 设置页底部版本号：3.3（<内核版本>）
 pw = 'proj/smali/w5.smali'
 tw = io.open(pw, encoding='utf-8').read()
-tw2 = re.sub(r'3\.2\.340 \(\d+\)', '3.3 (%s)' % vcode, tw)
+tw2 = re.sub(r'3\.2\.34\d \(\d+\)', '3.3\uff08%s\uff09' % kernel_ver, tw)
 if tw2 != tw:
-    print('  settings version -> 3.3 (%s)' % vcode)
+    print('  settings version -> 3.3（%s）' % kernel_ver)
     tw = tw2
 # 启动日志 banner 同步为 3.3
 pa = 'proj/smali/com/mukele/carlife/CarlifeApp.smali'
 ta = io.open(pa, encoding='utf-8').read()
-ta2 = re.sub(r'versionName=3\.2\.340 versionCode=\d+', 'versionName=3.3 versionCode=%s' % vcode, ta)
+ta2 = re.sub(r'versionName=3\.2\.34\d versionCode=\d+', 'versionName=3.3 versionCode=%s' % vcode, ta)
 if ta2 != ta:
     io.open(pa, 'w', encoding='utf-8', newline='\n').write(ta2)
     print('  CarlifeApp banner -> 3.3 (%s)' % vcode)
@@ -170,7 +174,135 @@ if t_w2 in tw2:
     print('  w2.smali HomeRippleView -> RippleOpt.invalidateIfVisible')
 else:
     raise SystemExit('!! w2.smali HomeRippleView invalidate anchor not found')
+# 删除「左侧」首页布局选项：e0.l(ctx) 若为旧值 1 则回退到 2（简约）
+pe0 = 'proj/smali/e0.smali'
+te0 = io.open(pe0, encoding='utf-8').read()
+t_hl = (
+    '    const-string v0, "home_layout"\n\n'
+    '    const/4 v1, 0x2\n\n'
+    '    invoke-interface {p0, v0, v1}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I\n\n'
+    '    move-result p0\n\n'
+    '    return p0'
+)
+if t_hl in te0:
+    io.open(pe0, 'w', encoding='utf-8', newline='\n').write(
+        te0.replace(
+            t_hl,
+            '    const-string v0, "home_layout"\n\n'
+            '    const/4 v1, 0x2\n\n'
+            '    invoke-interface {p0, v0, v1}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I\n\n'
+            '    move-result p0\n\n'
+            '    const/4 v0, 0x1\n\n'
+            '    if-ne p0, v0, :cond_hl_ok\n\n'
+            '    const/4 p0, 0x2\n\n'
+            '    :cond_hl_ok\n'
+            '    return p0',
+            1
+        )
+    )
+    print('  e0.smali home_layout: coerce removed mode 1 -> 2 (simple)')
+else:
+    raise SystemExit('!! e0.smali home_layout anchor not found')
+# w5.smali 首页布局分段器仅保留「滑动」「简约」两项（移除「左侧」）
+pw5_hl = 'proj/smali/w5.smali'
+tw5_hl = io.open(pw5_hl, encoding='utf-8').read()
+t_seg = (
+    '    new-array v4, v0, [Ljava/lang/String;\n\n'
+    '    .line 393\n'
+    '    .line 394\n'
+    '    const-string v5, "\\u6ed1\\u52a8"\n\n'
+    '    .line 395\n'
+    '    .line 396\n'
+    '    aput-object v5, v4, v7\n\n'
+    '    .line 397\n'
+    '    .line 398\n'
+    '    const-string v5, "\\u5de6\\u4fa7"\n\n'
+    '    .line 399\n'
+    '    .line 400\n'
+    '    aput-object v5, v4, v6\n\n'
+    '    .line 401\n'
+    '    .line 402\n'
+    '    const-string v5, "\\u7b80\\u7ea6"\n\n'
+    '    .line 403\n'
+    '    .line 404\n'
+    '    aput-object v5, v4, v8'
+)
+r_seg = (
+    '    new-array v4, v8, [Ljava/lang/String;\n\n'
+    '    const-string v5, "\\u6ed1\\u52a8"\n\n'
+    '    aput-object v5, v4, v7\n\n'
+    '    const-string v5, "\\u7b80\\u7ea6"\n\n'
+    '    aput-object v5, v4, v6'
+)
+t_sel = (
+    '    invoke-static {v9}, Le0;->l(Landroid/content/Context;)I\n\n'
+    '    .line 419\n'
+    '    .line 420\n'
+    '    .line 421\n'
+    '    move-result v9\n\n'
+    '    .line 422\n'
+    '    invoke-virtual {v5, v9, v4}, Lcom/mukele/carlife/ui/GlassSegmented;->c(ILjava/util/List;)V'
+)
+r_sel = (
+    '    invoke-static {v9}, Le0;->l(Landroid/content/Context;)I\n\n'
+    '    move-result v9\n\n'
+    '    if-eqz v9, :cond_hl_seg0\n\n'
+    '    const/4 v9, 0x1\n\n'
+    '    :cond_hl_seg0\n'
+    '    invoke-virtual {v5, v9, v4}, Lcom/mukele/carlife/ui/GlassSegmented;->c(ILjava/util/List;)V'
+)
+if t_seg in tw5_hl and t_sel in tw5_hl:
+    tw5_hl = tw5_hl.replace(t_seg, r_seg, 1).replace(t_sel, r_sel, 1)
+    io.open(pw5_hl, 'w', encoding='utf-8', newline='\n').write(tw5_hl)
+    print('  w5.smali home_layout options -> [swipe, simple]')
+else:
+    raise SystemExit('!! w5.smali home_layout segmented anchor not found')
+# j4.smali 分段器选中索引 1 -> home_layout 2（简约）
+pj4 = 'proj/smali/j4.smali'
+tj4 = io.open(pj4, encoding='utf-8').read()
+t_j4 = (
+    '    const-string v2, "home_layout"\n\n'
+    '    .line 45\n'
+    '    .line 46\n'
+    '    invoke-interface {v0, v2, p1}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;'
+)
+if t_j4 in tj4:
+    io.open(pj4, 'w', encoding='utf-8', newline='\n').write(
+        tj4.replace(
+            t_j4,
+            '    const-string v2, "home_layout"\n\n'
+            '    if-eqz p1, :cond_j4_0\n\n'
+            '    const/4 p1, 0x2\n\n'
+            '    :cond_j4_0\n'
+            '    invoke-interface {v0, v2, p1}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;',
+            1
+        )
+    )
+    print('  j4.smali map segment index 1 -> home_layout 2')
+else:
+    raise SystemExit('!! j4.smali home_layout anchor not found')
+# 扫码上传壁纸 IP 选择：走 BoxNet.pickLanIp()，跳过蜂窝/VPN/虚拟接口
+pl5 = 'proj/smali/l5.smali'
+tl5 = io.open(pl5, encoding='utf-8').read()
+pat_l5 = re.compile(
+    r'    invoke-static \{\}, Ljava/net/NetworkInterface;->getNetworkInterfaces\(\)Ljava/util/Enumeration;\n.*?'
+    r'    goto :goto_1\s+(?:\.line \d+\s+)*:cond_4\n',
+    re.S
+)
+if pat_l5.search(tl5):
+    tl5 = pat_l5.sub(
+        '    invoke-static {}, Lcom/mukele/carlife/box/BoxNet;->pickLanIp()Ljava/lang/String;\n\n'
+        '    move-result-object v6\n\n'
+        '    :cond_4\n',
+        tl5, count=1
+    )
+    io.open(pl5, 'w', encoding='utf-8', newline='\n').write(tl5)
+    print('  l5.smali LAN IP -> BoxNet.pickLanIp')
+else:
+    raise SystemExit('!! l5.smali NetworkInterface anchor not found')
 # 设置页自动缩放提示文案与 w6.a0 共用 BoxUi.autoScalePercent
+tw = io.open(pw, encoding='utf-8').read()
+tw = re.sub(r'3\.2\.34\d \(\d+\)', '3.3\uff08%s\uff09' % kernel_ver, tw)
 pat_w5 = re.compile(
     r'([ \t]*)const/16 v9, 0x780\s+'
     r'(?:\.line \d+\s+)+'
@@ -262,7 +394,7 @@ else:
     io.open(p, 'w', encoding='utf-8', newline='\n').write(t)
     print('  injected BoxDesktop.attach() before final return-void')
 PY
-  "$PY" scripts/patch_aoa_handshake.py proj
+  "$PY" scripts/patch_aoa_handshake.py proj || exit 1
 }
 
 build_apk() {
