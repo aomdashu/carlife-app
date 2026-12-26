@@ -88,5 +88,20 @@ def patch_apktool_yml():
     print('  apktool.yml version synced')
 
 
+def patch_app_name():
+    p = os.path.join(PROJ, 'res', 'values', 'strings.xml')
+    if not os.path.exists(p):
+        print('  !! strings.xml missing')
+        return
+    t = io.open(p, encoding='utf-8').read()
+    t2 = re.sub(r'<string name="app_name">[^<]*</string>',
+                '<string name="app_name">carlife-desktop</string>', t, count=1)
+    if t2 == t:
+        raise SystemExit('!! app_name anchor not found in strings.xml')
+    io.open(p, 'w', encoding='utf-8', newline='\n').write(t2)
+    print('  strings.xml app_name -> carlife-desktop')
+
+
 patch_manifest()
 patch_apktool_yml()
+patch_app_name()
