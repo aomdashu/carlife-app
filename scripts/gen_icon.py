@@ -113,14 +113,15 @@ def build_icon():
         ('drawable-hdpi', 144),
         ('drawable-xhdpi', 192),
         ('drawable-xxhdpi', 288),
-        ('drawable-xxxhdpi', 384),
     ]
     for folder, px_size in targets:
         out_dir = os.path.join(OUT_ROOT, folder)
         os.makedirs(out_dir, exist_ok=True)
         resized = base.resize((px_size, px_size), Image.LANCZOS)
+        # PNG8 (FASTOCTREE 256色带透明通道) 体积大幅减小且肉眼无损
+        pal = resized.quantize(colors=256, method=Image.FASTOCTREE, dither=Image.NONE)
         out_path = os.path.join(out_dir, 'ic_launcher.png')
-        resized.save(out_path, 'PNG', optimize=True)
+        pal.save(out_path, 'PNG', optimize=True)
         print('  wrote %s (%dx%d, %d B)' % (out_path, px_size, px_size, os.path.getsize(out_path)))
 
 

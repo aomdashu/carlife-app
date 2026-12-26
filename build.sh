@@ -72,11 +72,12 @@ patch_res() {
   # nodpi：这张图按像素铺，不能被密度缩放，否则 1280 的屏上会糊成一片。
   mkdir -p proj/res/drawable-nodpi
   cp scripts/assets/terrain_map.jpg proj/res/drawable-nodpi/terrain_map.jpg
-  # 重绘的高清抗锯齿启动图标（覆盖 mdpi/hdpi/xhdpi/xxhdpi 并补 xxxhdpi）
-  for d in drawable-mdpi drawable-hdpi drawable-xhdpi drawable-xxhdpi drawable-xxxhdpi; do
+  # 重绘的高清抗锯齿启动图标（PNG8 优化，覆盖 mdpi/hdpi/xhdpi/xxhdpi，车机无需 xxxhdpi）
+  for d in drawable-mdpi drawable-hdpi drawable-xhdpi drawable-xxhdpi; do
     mkdir -p "proj/res/$d"
     cp "scripts/res/icon/$d/ic_launcher.png" "proj/res/$d/ic_launcher.png"
   done
+  "$PY" scripts/slim_apk.py proj
 }
 
 build_java() {
