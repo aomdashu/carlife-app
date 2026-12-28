@@ -1,7 +1,7 @@
-# carlife-app · CarLife 车机端 + 启动盒子卡片（合并工程）
+# cCarLife 车机端桌面，可以作为一个简易桌面和高性能无线carlife应用
 <img width="1319" height="755" alt="e1e111978ebaa4dca44b7f8cd300d97a" src="https://github.com/user-attachments/assets/b0678fd2-aeb6-406f-8098-e22e436e79d9" />
 
-CarLife 3.2.340 车机端为本体，把 `carlink-launcher`（启动盒子）的「第三方应用卡片」整套能力并进来。
+CarLife 3.2.340 车机端为本体，「第三方应用卡片」整套能力并进来。
 一个 APK：待机页左边仍是 CarLife 自己的连接卡（连接状态机一行代码没改），右边是可直接启动第三方应用的卡片区。
 
 - 基线：CarLife **3.2.340**（`base/` 是从 `base/base.apk` 解出的 apktool 工程，versionCode 739）
